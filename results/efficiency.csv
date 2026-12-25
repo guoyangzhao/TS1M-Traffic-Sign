@@ -1,0 +1,24 @@
+model,pretraining,epochs,training_hours_per_epoch,inference_fps
+ResNet50,supervised,40,0.09,434
+ResNet101,supervised,40,0.12,218
+ResNeXt50,supervised,40,0.11,393
+ShuffleNetV2,supervised,40,0.03,411
+MobileNetV3,supervised,40,0.03,446
+EfficientNetV2,supervised,40,0.13,162
+MobileViT,supervised,40,0.15,258
+EdgeNeXt,supervised,40,0.18,335
+Vision Transformer,supervised,40,0.42,266
+ConvNeXt,supervised,40,0.39,254
+MambaVision,supervised,40,0.32,190
+MAE,self-supervised,30,0.41,272
+SimMIM,self-supervised,30,0.39,271
+DINO,self-supervised,30,0.44,268
+MoCoV3,self-supervised,30,0.12,404
+SimCLR,self-supervised,30,0.14,411
+DINOv3,self-supervised,30,0.34,260
+CLIP,vision-language,20,0.15,294
+BLIP,vision-language,20,5.97,122
+BLIP-2,vision-language,20,2.03,4
+LLaVA,vision-language,20,11.89,8
+SigLIP2,vision-language,20,0.32,295
+Qwen3.5,vision-language,20,18.73,2
