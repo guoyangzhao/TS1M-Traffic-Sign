@@ -111,12 +111,9 @@ These challenges highlight the gap between benchmark performance and real-world 
 Current datasets and evaluations often fail to capture these complexities, making it difficult to assess model robustness in realistic settings.  
 A systematic benchmark is therefore needed to evaluate how models behave under distribution shifts, data imbalance, and degraded visual conditions.
 
-| <img width="100%" src="doc/fig/dataset-sample.png"> |
-|:-:|
-
-
-
-
+<p align="center">
+  <img src="doc/fig/dataset-sample.png" width="50%" alt="Traffic sign examples from TS-1M">
+</p>
 
 # 1. Datasets
 
