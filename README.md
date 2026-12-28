@@ -11,9 +11,9 @@
 This project presents **TS-1M**, a large-scale dataset and diagnostic benchmark for traffic sign understanding.
 
 TS-1M contains **1,267,558 image samples across 454 categories**, including offline augmentation.
-It is designed to evaluate model robustness under **cross-region shifts**, **long-tail distributions**, and **low-clarity scenarios**, while exploring the role of **semantic-enhanced learning**. 
-We also evaluate how to associate sign categories and generated traffic rules with 3D locations in a LiDAR map.
-We organize TS-1M around four key aspects:
+The benchmark covers **cross-region and cross-dataset transfer**, **rare classes**, **low-resolution crops**, and **semantic descriptions**.
+In a field study, we associate sign predictions and generated traffic rules with 3D locations in a LiDAR map.
+
 
 | | |
 |:-:|:-|
@@ -85,7 +85,6 @@ If you find this work helpful for your research, please kindly consider citing o
 - [**5. Acknowledgements**](#5-acknowledgements)
 
 
-
 # Background
 
 | | |
@@ -120,14 +119,14 @@ A systematic benchmark is therefore needed to evaluate how models behave under d
 ### :one: TS-1M Dataset
 
 TS-1M is a large-scale traffic sign dataset built by integrating multiple public datasets and web-collected samples into a unified benchmark.  
-All data are standardized into a consistent taxonomy with **454 classes**, followed by a multi-stage preprocessing pipeline including label normalization, duplicate removal, quality filtering, and manual verification.
+We align source labels by comparing sign graphics and traffic meanings. All 454 category definitions were reviewed manually. Signs that differ in numerical value, direction or vehicle restrictions retain distinct labels.
 
 <p align="center">
   <img src="doc/fig/dataset-bulid.png" width="100%">
 </p>
 
-The fixed split contains **1,033,947 training samples** and **233,611 test samples**. Each original sign crop and its offline augmentations belong to the same split.
-The data distribution follows a realistic **long-tail pattern**, enabling both large-scale recognition and rare-class learning.
+The paper reports **1,033,947 samples in the training pool** and **233,611 test samples**. Each original crop and its offline augmentations stay in the same partition. For the core benchmark, all 23 models share a fixed validation split drawn at random from 10% of the training pool.
+
 
 <p align="center">
   <img src="doc/fig/dataset-statistics.png" width="95%">
@@ -172,7 +171,7 @@ We group the 23 models by pretraining supervision. For supervised and self-super
 
 ### :one: Classic Supervised Models
 
-We replace each ImageNet classifier with a 454-way linear head and fine-tune the full network for 40 epochs using `mmpretrain` with 128 samples per GPU.
+We replace each ImageNet classifier with a 454-way linear head and fine-tune the full network for 40 epochs using `mmpretrain` with 128 samples per GPU. MambaVision applies its classification head to the globally averaged final feature map.
 
 | Model | Paper | Venue | Website | GitHub | 
 |:-:|:-|:-:|:-:|:-:|
@@ -188,10 +187,9 @@ We replace each ImageNet classifier with a 454-way linear head and fine-tune the
 | MambaVision-S | [![Paper](https://img.shields.io/badge/Paper-CVPR_2025-blue?style=flat-square)](https://doi.org/10.1109/CVPR52734.2025.02352) MambaVision: A Hybrid Mamba-Transformer Vision Backbone | CVPR 2025 | - | [![GitHub](https://img.shields.io/github/stars/NVlabs/MambaVision?style=flat-square&logo=github)](https://github.com/NVlabs/MambaVision) |
 
 
-
 ### :two: Self-Supervised Pretrained Models
 
-We fine-tune the encoder and classification head jointly for 30 epochs with 128 samples per GPU. SimCLR and MoCo v3 use ResNet-50, DINO and MAE use ViT-B/16, and SimMIM uses Swin-Base/16. DINOv3 uses the ConvNeXt-S student distilled from a ViT teacher.
+We fine-tune the encoder and classification head jointly for 30 epochs with 128 samples per GPU. SimCLR and MoCo v3 use ResNet-50, DINO and MAE use ViT-B/16, and SimMIM uses Swin-Base/16. DINOv3 uses the ConvNeXt-S student distilled from a ViT teacher. The classifier receives the normalized, globally pooled image representation.
 
 | Model | Paper | Venue | Website | GitHub | 
 |:-:|:-|:-:|:-:|:-:|
@@ -203,10 +201,9 @@ We fine-tune the encoder and classification head jointly for 30 epochs with 128 
 | DINOv3 ConvNeXt-S | [![arXiv](https://img.shields.io/badge/arXiv-2508.10104-b31b1b?style=flat-square&logo=arxiv)](https://arxiv.org/abs/2508.10104) DINOv3 | arXiv 2025 | - | [![GitHub](https://img.shields.io/github/stars/facebookresearch/dinov3?style=flat-square&logo=github)](https://github.com/facebookresearch/dinov3) |
 
 
-
 ### :three: Vision-Language Models
 
-We fine-tune each model for 20 epochs. In the standard benchmark, BLIP reranks the 50 highest-scoring classes after retrieval, SigLIP2 predicts 454 logits from its visual encoder, and Qwen3.5 generates a class name. The semantic prompt experiment uses separate inference protocols.
+We fine-tune each model for 20 epochs. CLIP ranks all 454 category texts. BLIP retrieves 50 texts from this vocabulary and reranks them. The SigLIP2 baseline uses a visual encoder and a 454-way linear head. BLIP-2, LLaVA and Qwen3.5 generate category names.
 
 | Model | Paper | Venue | Website | GitHub | 
 |:-:|:-|:-:|:-:|:-:|
@@ -216,7 +213,6 @@ We fine-tune each model for 20 epochs. In the standard benchmark, BLIP reranks t
 | LLaVA-v1.5-7B | [![arXiv](https://img.shields.io/badge/arXiv-2304.08485-b31b1b?style=flat-square&logo=arxiv)](https://arxiv.org/abs/2304.08485) Visual Instruction Tuning | NeurIPS 2023    | [![Website](https://img.shields.io/badge/Link-yellow?style=flat-square&logo=gitbook)](https://llava-vl.github.io/) | [![GitHub](https://img.shields.io/github/stars/haotian-liu/LLaVA?style=flat-square&logo=github)](https://github.com/haotian-liu/LLaVA) |
 | SigLIP2-B/16 | [![arXiv](https://img.shields.io/badge/arXiv-2502.14786-b31b1b?style=flat-square&logo=arxiv)](https://arxiv.org/abs/2502.14786) SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features | arXiv 2025 | - | [![GitHub](https://img.shields.io/github/stars/google-research/big_vision?style=flat-square&logo=github)](https://github.com/google-research/big_vision) |
 | Qwen3.5-4B | [Qwen3.5](https://qwen.ai/blog?id=qwen3.5) | Qwen 2026 | [Model card](https://huggingface.co/Qwen/Qwen3.5-4B) | - |
-
 
 
 # 3. Research of Challenge Task
@@ -293,7 +289,7 @@ We fine-tune each model for 20 epochs. In the standard benchmark, BLIP reranks t
 
 We evaluate 23 models on the same 233,611 test samples. Table 4 reports Top-1 accuracy, macro-averaged precision, recall and F1, parameter counts and GFLOPs. The last column gives the Top-1 difference from ResNet-50 in percentage points.
 
-**DINOv3 ConvNeXt-S** achieves the highest Top-1 accuracy (96.68%) and macro-F1 (93.64%). **SigLIP2-B/16** achieves the highest macro-precision (95.24%) and ranks second in Top-1 accuracy (96.64%).
+**DINOv3** achieves the highest Top-1 accuracy (96.68%) and macro-F1 (93.64%). **SigLIP2** achieves the highest macro-precision (95.24%) and ranks second in Top-1 accuracy (96.64%).
 
 <p align="center">
   <img src="doc/fig/result-1.png" width="100%">
@@ -301,13 +297,28 @@ We evaluate 23 models on the same 233,611 test samples. Table 4 reports Top-1 ac
 
 | Evaluation | Protocol | Reported result |
 |:--|:--|:--|
-| [Cross-region transfer](doc/fig/result-2.png) | Exclude each target and samples from the same region during fine-tuning. For MTSD, exclude the full source. | DINOv3 reaches 99.10% on TT100K and SigLIP2 reaches 92.10% on MTSD. |
-| [Rare classes](doc/fig/result-3.png) | Select classes with fewer than 40 or fewer than 50 test images. | CLIP reaches 92.91% and 92.56% Top-1 on the two subsets, respectively. |
+| [Cross-region and cross-dataset transfer](doc/fig/result-2.png) | Fine-tune separately for each target, excluding the target source and, for the nine regional targets, all other images from the same region. | DINOv3 reaches 99.10% on TT100K and SigLIP2 reaches 92.10% on MTSD. |
+| [Rare classes](doc/fig/result-3.png) | Run inference separately on two nested subsets of classes with fewer than 40 or fewer than 50 test images. | CLIP reaches 92.91% and 92.56% Top-1 on the two subsets, respectively. |
 | [Low clarity](doc/fig/result-4.png) | Select original crops smaller than 30 × 30 pixels before resizing. | DINOv3 and SigLIP2 reach 94.50% and 94.47% Top-1, respectively. |
 | [Semantic prompts](doc/fig/result-5.png) | Compare three tuning settings and four inference prompts for five models. | LLaVA reaches 96.98% Top-1 when both stages use class names, scenarios and rules. |
 | [Efficiency](doc/fig/result-6.png) | Train on four NVIDIA A100 GPUs (40 GB each) and measure crop classification on one RTX 5090. | MobileNetV3 Small runs at 446 FPS, SigLIP2 at 295 FPS and DINOv3 at 260 FPS. |
 
-The prompt experiment uses image–text scoring for SigLIP2 and selection from five retrieved candidates for Qwen3.5. Compare these results within the prompt experiment.
+#### Semantic descriptions in Table 8
+
+We evaluate five models on the same test images and 454 categories. Each prompt contains the class name, optionally supplemented with the scenario, applicable rules or both. The class-only row after fine-tuning without descriptions reproduces Table 4.
+
+| Model | Table 4 baseline | Full prompt at inference only | Full prompt at both stages | Change from baseline at both stages (pp) |
+|:--|--:|--:|--:|--:|
+| CLIP | 95.33% | 67.39% | 95.81% | +0.48 |
+| BLIP | 94.48% | 66.42% | 94.78% | +0.30 |
+| LLaVA | 94.06% | 83.73% | 96.98% | +2.92 |
+| SigLIP2 | 96.64% | 94.51% | 96.42% | −0.22 |
+| Qwen3.5 | 96.57% | 93.08% | 95.50% | −1.07 |
+
+- **SigLIP2** uses the visual classifier for its Table 4 baseline. For zero-shot inference and prompts with descriptions, the model scores all 454 category texts using normalized image and text embeddings. Comparing the two full-prompt columns holds the scoring rule fixed.
+- **Qwen3.5** receives a sign crop and a classification instruction. The model generates a category name directly. Scenario and rule descriptions change the instruction, and the same output mapping is used throughout.
+
+With the full prompt at inference, fine-tuning with descriptions improves Top-1 accuracy for all five models relative to fine-tuning without descriptions. CLIP, BLIP and LLaVA also exceed their Table 4 baselines.
 
 **Additional figures** · [Training curves](doc/fig/training-curves.png) · [t-SNE embeddings](doc/fig/vis-tsne.png) · [Grad-CAM maps](doc/fig/vis-cam.png)
 
@@ -315,7 +326,7 @@ The prompt experiment uses image–text scoring for SigLIP2 and selection from f
 
 We recorded a **1.4 km** campus route with eight cameras and three 128-beam LiDARs.
 
-**SigLIP2-B/16** predicts the category of each sign crop. **Qwen3.5-4B** generates a traffic rule from the crop and a description of the surrounding road scene. Camera–LiDAR registration associates these outputs with **34 sign locations** in the point cloud.
+**SigLIP2** predicts the category of each sign crop. **Qwen3.5** generates a traffic rule from the crop and a description of the surrounding road scene. Camera–LiDAR registration associates these outputs with **34 sign locations** in the point cloud.
 
 <p align="center">
   <img src="doc/fig/real-world.png" width="100%">
@@ -325,10 +336,6 @@ We recorded a **1.4 km** campus route with eight cameras and three 128-beam LiDA
 ### :three: Effect on Autonomous Driving
 
 Each mapped sign has a 3D location, a predicted category and a generated rule. A mapping system can use the location to retrieve nearby signs and the category to look up the corresponding entry in `class-mapping.txt`.
-
-The field experiment illustrates semantic map construction. It does not quantify missed detections, localization error, rule correctness or closed-loop driving performance.
-
-
 
 
 # 5. Acknowledgements
